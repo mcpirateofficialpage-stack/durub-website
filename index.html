@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دروب — كل طريق يوصل فعلاً</title>
+<meta name="description" content="منصة توصيل محلية بطرابلس تربط التجار بالزبائن — شحنة فورية بالدقائق، شحنة عادية بالراحة، أو تخزين كامل بمخزننا.">
+<meta property="og:title" content="دروب — كل طريق يوصل فعلاً">
+<meta property="og:description" content="منصة توصيل محلية بطرابلس — شحنة فورية، شحنة عادية، أو تخزين بالمخزن. سجّل متجرك أو انضم كمندوب توصيل.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_LY">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+
+  :root {
+    --navy: #0D2436;
+    --navy-soft: #16374C;
+    --teal: #1B6E7A;
+    --teal-soft: #E4EFEE;
+    --sand: #F3E9D2;
+    --sand-dark: #E5D9BB;
+    --bg: #FBF8F1;
+    --gold: #E2A63B;
+    --coral: #D8503A;
+    --olive: #5C7A4B;
+    --ink: #1A2A33;
+    --muted: #7C7462;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .display { font-family: 'Cairo', sans-serif; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+
+  a { text-decoration: none; color: inherit; }
+  button { font-family: inherit; cursor: pointer; border: none; }
+  img, svg { display: block; max-width: 100%; }
+
+  /* ===== NAV ===== */
+  .nav {
+    position: fixed; top: 0; right: 0; left: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px clamp(20px, 5vw, 64px);
+    background: rgba(13,36,54,0.88);
+    backdrop-filter: blur(12px);
+    transition: padding 0.3s ease;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 10px; }
+  .nav-logo { width: 34px; height: 34px; border-radius: 9px; }
+  .nav-brand-name { font-family: 'Cairo'; font-weight: 900; font-size: 19px; color: var(--sand); }
+  .nav-links { display: flex; gap: 32px; align-items: center; }
+  .nav-links a { font-size: 14px; font-weight: 600; color: #C7D3DA; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold); color: var(--navy); font-weight: 800; font-size: 13px;
+    padding: 10px 20px; border-radius: 10px; font-family: 'Cairo';
+  }
+  .nav-mobile-toggle { display: none; background: none; color: var(--sand); font-size: 22px; width: 40px; height: 40px; align-items: center; justify-content: center; }
+
+  .mobile-menu {
+    position: fixed; top: 66px; right: 0; left: 0; z-index: 99;
+    background: var(--navy-soft); border-top: 1px solid rgba(255,255,255,0.08);
+    display: none; flex-direction: column; padding: 8px 24px 20px;
+    max-height: 0; overflow: hidden; transition: max-height 0.3s ease;
+  }
+  .mobile-menu.open { max-height: 400px; }
+  .mobile-menu a {
+    padding: 14px 4px; font-size: 15px; font-weight: 700; color: #C7D3DA;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .mobile-menu a:last-child { border-bottom: none; }
+
+  @media (max-width: 860px) {
+    .nav-links { display: none; }
+    .nav-mobile-toggle { display: flex; }
+    .mobile-menu { display: flex; }
+  }
+
+  /* ===== ROUTE LINE — signature element ===== */
+  .route-svg {
+    position: absolute; top: 0; right: 50%; transform: translateX(50%);
+    width: 3px; height: 100%; z-index: 1; pointer-events: none;
+  }
+  .route-path {
+    stroke: var(--gold);
+    stroke-width: 3;
+    fill: none;
+    stroke-dasharray: 10 8;
+    stroke-linecap: round;
+    opacity: 0.32;
+  }
+  .route-wrap { position: relative; }
+
+  .stop-marker {
+    position: absolute; right: 50%; transform: translateX(50%);
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--gold);
+    border: 3px solid var(--bg);
+    z-index: 2;
+    box-shadow: 0 0 0 3px var(--gold);
+  }
+  .stop-marker.on-navy { border-color: var(--navy); }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    background: radial-gradient(120% 90% at 50% -10%, var(--navy-soft) 0%, var(--navy) 55%, #081722 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 140px 24px 120px;
+    overflow: hidden;
+  }
+  .hero-roads {
+    position: absolute; inset: 0; z-index: 0; opacity: 0.5;
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 780px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(226,166,59,0.12); border: 1px solid rgba(226,166,59,0.35);
+    color: var(--gold); font-size: 13px; font-weight: 700;
+    padding: 7px 16px; border-radius: 999px; margin-bottom: 28px;
+  }
+  .hero h1 {
+    font-weight: 900; font-size: clamp(38px, 7vw, 68px); line-height: 1.15;
+    color: #fff; margin-bottom: 20px; letter-spacing: -0.5px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-sub {
+    font-size: clamp(16px, 2.2vw, 19px); color: #A9BAC3; line-height: 1.75;
+    max-width: 560px; margin: 0 auto 40px;
+  }
+  .hero-ctas { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 64px; }
+  .btn-primary {
+    background: var(--gold); color: var(--navy); font-family: 'Cairo'; font-weight: 800; font-size: 15px;
+    padding: 15px 30px; border-radius: 14px; transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 24px rgba(226,166,59,0.25);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(226,166,59,0.35); }
+  .btn-secondary {
+    background: transparent; color: var(--sand); font-family: 'Cairo'; font-weight: 700; font-size: 15px;
+    padding: 15px 30px; border-radius: 14px; border: 1.5px solid rgba(243,233,210,0.3);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--gold); background: rgba(226,166,59,0.08); }
+
+  .hero-stats { display: flex; gap: clamp(24px, 6vw, 56px); flex-wrap: wrap; justify-content: center; }
+  .hero-stat { text-align: center; }
+  .hero-stat-num { font-family: 'Cairo'; font-weight: 900; font-size: 28px; color: var(--gold); }
+  .hero-stat-label { font-size: 12.5px; color: #8697A1; margin-top: 4px; }
+
+  /* ===== SECTION SHARED ===== */
+  section { position: relative; padding: 100px 24px; z-index: 2; }
+  .section-inner { max-width: 1080px; margin: 0 auto; }
+  .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 800; color: var(--teal);
+    background: var(--teal-soft); padding: 6px 14px; border-radius: 999px; margin-bottom: 18px;
+  }
+  .section-title {
+    font-weight: 900; font-size: clamp(28px, 4.5vw, 42px); color: var(--navy);
+    margin-bottom: 16px; line-height: 1.25;
+  }
+  .section-sub {
+    font-size: 16.5px; color: var(--muted); line-height: 1.8; max-width: 620px;
+  }
+  .section-head { text-align: center; margin: 0 auto 64px; }
+  .section-head .section-sub { margin: 0 auto; }
+
+  /* ===== SERVICES ===== */
+  .services { background: var(--bg); }
+  .service-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 860px) { .service-grid { grid-template-columns: 1fr; } }
+
+  .service-card {
+    background: #fff; border: 1px solid var(--sand-dark); border-radius: 22px;
+    padding: 36px 28px; position: relative; overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .service-card:hover { transform: translateY(-6px); box-shadow: 0 20px 40px rgba(13,36,54,0.08); }
+  .service-card.featured { background: var(--navy); border-color: var(--navy); }
+  .service-icon {
+    width: 52px; height: 52px; border-radius: 15px;
+    display: flex; align-items: center; justify-content: center; font-size: 24px;
+    margin-bottom: 22px;
+  }
+  .service-card:not(.featured) .service-icon { background: var(--teal-soft); }
+  .service-card.featured .service-icon { background: rgba(226,166,59,0.18); }
+  .service-name { font-family: 'Cairo'; font-weight: 800; font-size: 20px; margin-bottom: 10px; }
+  .service-card:not(.featured) .service-name { color: var(--navy); }
+  .service-card.featured .service-name { color: #fff; }
+  .service-desc { font-size: 14.5px; line-height: 1.75; margin-bottom: 20px; }
+  .service-card:not(.featured) .service-desc { color: var(--muted); }
+  .service-card.featured .service-desc { color: #A9BAC3; }
+  .service-tag {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700;
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .service-card:not(.featured) .service-tag { background: var(--sand); color: var(--olive); }
+  .service-card.featured .service-tag { background: var(--gold); color: var(--navy); }
+
+  /* ===== HOW IT WORKS ===== */
+  .how { background: var(--sand); }
+  .how-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 20px; }
+  @media (max-width: 900px) { .how-steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .how-steps { grid-template-columns: 1fr; } }
+  .how-step { text-align: center; }
+  .how-num {
+    width: 44px; height: 44px; border-radius: 13px; background: var(--navy); color: var(--gold);
+    font-family: 'Cairo'; font-weight: 900; font-size: 17px;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+  }
+  .how-step h3 { font-family: 'Cairo'; font-weight: 800; font-size: 16px; color: var(--navy); margin-bottom: 8px; }
+  .how-step p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+  /* ===== COVERAGE ===== */
+  .coverage { background: var(--bg); }
+  .coverage-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+  @media (max-width: 860px) { .coverage-layout { grid-template-columns: 1fr; } }
+  .zone-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 28px; }
+  .zone-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--sand-dark); border-radius: 12px;
+    padding: 12px 14px; font-size: 14px; font-weight: 600; color: var(--ink);
+  }
+  .zone-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); flex-shrink: 0; }
+  .coverage-visual {
+    background: var(--navy); border-radius: 24px; padding: 40px;
+    display: flex; align-items: center; justify-content: center; min-height: 320px;
+    position: relative; overflow: hidden;
+  }
+
+  /* ===== DOWNLOAD ===== */
+  .download { background: var(--navy); color: #fff; }
+  .download .section-title { color: #fff; }
+  .download .section-sub { color: #A9BAC3; }
+  .download .eyebrow { background: rgba(226,166,59,0.15); color: var(--gold); }
+  .app-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 20px; }
+  @media (max-width: 700px) { .app-cards { grid-template-columns: 1fr; } }
+  .app-card {
+    background: var(--navy-soft); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+    padding: 32px; transition: border-color 0.3s;
+  }
+  .app-card:hover { border-color: var(--gold); }
+  .app-card-icon {
+    width: 48px; height: 48px; border-radius: 14px; background: var(--gold);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 20px;
+  }
+  .app-card h3 { font-family: 'Cairo'; font-weight: 800; font-size: 19px; margin-bottom: 10px; }
+  .app-card p { font-size: 14px; color: #A9BAC3; line-height: 1.75; margin-bottom: 22px; }
+  .app-card-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; border: 1.5px solid var(--gold); color: var(--gold);
+    font-family: 'Cairo'; font-weight: 700; font-size: 13.5px;
+    padding: 10px 18px; border-radius: 11px; transition: background 0.2s, color 0.2s;
+  }
+  .app-card-btn:hover { background: var(--gold); color: var(--navy); }
+
+  /* ===== CONTACT / FOOTER ===== */
+  .contact { background: var(--sand); text-align: center; }
+  .contact-box {
+    max-width: 560px; margin: 0 auto; background: #fff; border-radius: 24px;
+    padding: 48px 36px; border: 1px solid var(--sand-dark);
+  }
+  .contact-methods { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .contact-method {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--sand); padding: 12px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 700; color: var(--navy); transition: background 0.2s;
+  }
+  .contact-method:hover { background: var(--teal-soft); color: var(--teal); }
+
+  footer {
+    background: var(--navy); color: #8697A1; text-align: center;
+    padding: 32px 24px; font-size: 13px;
+  }
+  footer .foot-brand { color: var(--sand); font-family: 'Cairo'; font-weight: 800; margin-bottom: 6px; }
+
+  /* ===== REVEAL ANIMATION ===== */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <svg class="nav-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+      <rect width="512" height="512" rx="112" fill="#16374C"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M 128 160 C 176 200, 210 230, 240 262" stroke="#1B6E7A" stroke-width="22" opacity="0.85"/>
+        <path d="M 384 160 C 336 200, 302 230, 272 262" stroke="#1B6E7A" stroke-width="22" opacity="0.85"/>
+        <path d="M 256 118 L 256 262" stroke="#E2A63B" stroke-width="24"/>
+        <path d="M 256 262 C 256 320, 226 356, 178 356 C 148 356, 128 340, 128 314" stroke="#E2A63B" stroke-width="26"/>
+      </g>
+      <circle cx="256" cy="262" r="16" fill="#F3E9D2"/>
+      <circle cx="128" cy="314" r="15" fill="#F3E9D2"/>
+    </svg>
+    <span class="nav-brand-name">دروب</span>
+  </div>
+  <div class="nav-links">
+    <a href="#services">الخدمات</a>
+    <a href="#how">كيف يشتغل</a>
+    <a href="#coverage">مناطق التغطية</a>
+    <a href="#download">حمّل التطبيق</a>
+    <a href="#contact">تواصل معنا</a>
+  </div>
+  <a href="#download" class="nav-cta">سجّل متجرك</a>
+  <button class="nav-mobile-toggle" id="mobileToggle" aria-label="فتح القائمة" aria-expanded="false">☰</button>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#services">الخدمات</a>
+  <a href="#how">كيف يشتغل</a>
+  <a href="#coverage">مناطق التغطية</a>
+  <a href="#download">حمّل التطبيق</a>
+  <a href="#contact">تواصل معنا</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<div class="hero" id="top">
+  <svg class="hero-roads" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <path d="M -50 700 C 250 600, 400 500, 600 400 S 950 200, 1250 100" stroke="#1B6E7A" stroke-width="2" fill="none" opacity="0.35" stroke-dasharray="6 10"/>
+    <path d="M -50 200 C 250 300, 450 350, 600 420 S 900 600, 1250 700" stroke="#E2A63B" stroke-width="2" fill="none" opacity="0.3" stroke-dasharray="6 10"/>
+    <path d="M 600 -50 L 600 850" stroke="#F3E9D2" stroke-width="1" fill="none" opacity="0.08"/>
+  </svg>
+  <div class="hero-content">
+    <div class="hero-badge">⚡ توصيل داخل طرابلس</div>
+    <h1 class="reveal visible">كل طريق <span>يوصل فعلاً</span></h1>
+    <p class="hero-sub">منصة توصيل محلية تربط التجار بالزبائن — شحنة فورية بالدقائق، شحنة عادية بالراحة، أو تخزين كامل بمخزننا. أنت تختار، إحنا نوصّل.</p>
+    <div class="hero-ctas">
+      <a href="#download" class="btn-primary">سجّل متجرك الآن ←</a>
+      <a href="#services" class="btn-secondary">شوف الخدمات</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-num">3</div><div class="hero-stat-label">طرق شحن</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">+15</div><div class="hero-stat-label">منطقة بطرابلس</div></div>
+      <div class="hero-stat"><div class="hero-stat-num">24/7</div><div class="hero-stat-label">استلام الطلبات</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="route-wrap">
+<svg class="route-svg" id="routeSvg" preserveAspectRatio="none">
+  <path class="route-path" id="routePath" d=""/>
+</svg>
+
+<!-- ===== SERVICES ===== -->
+<section class="services" id="services">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="eyebrow">خدماتنا</div>
+      <h2 class="section-title">ثلاث طرق، حسب احتياجك بالضبط</h2>
+      <p class="section-sub">مو كل شحنة نفس الشي — اخترنا نبني ثلاث خدمات مختلفة عشان توفّر وتختار الأنسب لكل طلب.</p>
+    </div>
+    <div class="service-grid">
+      <div class="service-card featured reveal">
+        <div class="service-icon">⚡</div>
+        <div class="service-name">شحنة فورية</div>
+        <div class="service-desc">مندوب ياخذها منك الآن ويوصّلها مباشرة للزبون داخل طرابلس — بأقل وقت ممكن.</div>
+        <span class="service-tag">أولوية قصوى</span>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">🚚</div>
+        <div class="service-name">شحنة عادية</div>
+        <div class="service-desc">توصّل البضاعة بنفسك لمخزننا، ونتكفّل نحن بتوصيلها للزبون بالوقت المناسب.</div>
+        <span class="service-tag">توفير بدون عجلة</span>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-icon">📦</div>
+        <div class="service-name">تخزين بالمخزن</div>
+        <div class="service-desc">عندك كمية بضاعة أكبر؟ نخزّنها عندنا، وتطلب شحن أي جزء منها وقتما تحب.</div>
+        <span class="service-tag">مرونة كاملة</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="how" id="how">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="eyebrow">كيف يشتغل</div>
+      <h2 class="section-title">من الطلب للتسليم بـ4 خطوات</h2>
+    </div>
+    <div class="how-steps">
+      <div class="how-step reveal"><div class="how-num">١</div><h3>سجّل حسابك</h3><p>حمّل تطبيق التاجر واختر نوع حسابك — متجر أو مستخدم عادي.</p></div>
+      <div class="how-step reveal"><div class="how-num">٢</div><h3>أنشئ طلبك</h3><p>اختر نوع الشحنة (فورية، عادية، أو تخزين) وأدخل بيانات الزبون.</p></div>
+      <div class="how-step reveal"><div class="how-num">٣</div><h3>مندوبنا يتحرّك</h3><p>نربطك بأقرب مندوب توصيل، وتتابع الطلب لحظة بلحظة.</p></div>
+      <div class="how-step reveal"><div class="how-num">٤</div><h3>يوصل فعلاً</h3><p>الزبون يستلم، وأنت تشوف الحالة "تم التسليم" بتطبيقك مباشرة.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== COVERAGE ===== -->
+<section class="coverage" id="coverage">
+  <div class="section-inner">
+    <div class="coverage-layout">
+      <div class="reveal">
+        <div class="eyebrow">التغطية</div>
+        <h2 class="section-title">نغطّي أهم مناطق طرابلس</h2>
+        <p class="section-sub">من وسط المدينة لأبعد الأحياء — الشبكة تتوسّع باستمرار.</p>
+        <div class="zone-grid">
+          <div class="zone-chip"><span class="zone-dot"></span>وسط المدينة</div>
+          <div class="zone-chip"><span class="zone-dot"></span>بن عاشور</div>
+          <div class="zone-chip"><span class="zone-dot"></span>تاجوراء</div>
+          <div class="zone-chip"><span class="zone-dot"></span>عين زارة</div>
+          <div class="zone-chip"><span class="zone-dot"></span>فشلوم</div>
+          <div class="zone-chip"><span class="zone-dot"></span>الظهرة</div>
+        </div>
+      </div>
+      <div class="coverage-visual reveal">
+        <svg viewBox="0 0 320 280" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 30 220 C 90 180, 140 160, 170 130 S 240 60, 290 40" stroke="#1B6E7A" stroke-width="2.5" fill="none" stroke-dasharray="7 9" opacity="0.7"/>
+          <path d="M 30 60 C 90 90, 130 110, 170 140 S 240 200, 290 230" stroke="#E2A63B" stroke-width="2.5" fill="none" stroke-dasharray="7 9" opacity="0.7"/>
+          <circle cx="30" cy="220" r="7" fill="#F3E9D2"/>
+          <circle cx="170" cy="130" r="9" fill="#E2A63B"/>
+          <circle cx="290" cy="40" r="7" fill="#1B6E7A"/>
+          <circle cx="30" cy="60" r="7" fill="#1B6E7A"/>
+          <circle cx="290" cy="230" r="7" fill="#F3E9D2"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== DOWNLOAD ===== -->
+<section class="download" id="download">
+  <div class="section-inner">
+    <div class="section-head reveal">
+      <div class="eyebrow">حمّل التطبيق</div>
+      <h2 class="section-title">اختر تطبيقك وابدأ الآن</h2>
+      <p class="section-sub">سواء عندك متجر ولا تبي تشتغل معنا كمندوب توصيل — عندنا تطبيق مخصّص لك.</p>
+    </div>
+    <div class="app-cards">
+      <div class="app-card reveal">
+        <div class="app-card-icon">🏪</div>
+        <h3>تطبيق التاجر</h3>
+        <p>سجّل متجرك، أنشئ طلبات الشحن، وتابع محفظتك وأرباحك من مكان واحد.</p>
+        <a href="https://durub-store.vercel.app" class="app-card-btn" target="_blank" rel="noopener">افتح تطبيق التاجر ←</a>
+      </div>
+      <div class="app-card reveal">
+        <div class="app-card-icon">🛵</div>
+        <h3>تطبيق المندوب</h3>
+        <p>اشتغل معانا كمندوب توصيل أو تجميع، واقبل الطلبات، واسحب أرباحك أول بأول.</p>
+        <a href="https://durub-driver.vercel.app" class="app-card-btn" target="_blank" rel="noopener">افتح تطبيق المندوب ←</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT ===== -->
+<section class="contact" id="contact">
+  <div class="section-inner">
+    <div class="contact-box reveal">
+      <div class="eyebrow">تواصل معنا</div>
+      <h2 class="section-title" style="font-size: 26px;">عندك سؤال قبل ما تبدأ؟</h2>
+      <p class="section-sub" style="margin: 0 auto;">فريق الدعم جاهز يجاوبك على أي استفسار.</p>
+      <div class="contact-methods">
+        <a href="tel:0910000000" class="contact-method">📞 اتصال فوري</a>
+        <a href="https://wa.me/218910000000" target="_blank" rel="noopener" class="contact-method">💬 واتساب</a>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer>
+  <div class="foot-brand">دروب</div>
+  <div>© 2026 دروب — كل الحقوق محفوظة · طرابلس، ليبيا</div>
+</footer>
+
+<script>
+  // Mobile menu toggle
+  const toggle = document.getElementById('mobileToggle');
+  const menu = document.getElementById('mobileMenu');
+  toggle.addEventListener('click', () => {
+    const isOpen = menu.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    toggle.textContent = isOpen ? '✕' : '☰';
+  });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.textContent = '☰';
+  }));
+
+  // Reveal-on-scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Draw the route line down the full page height, positioned behind sections
+  function drawRoute() {
+    const svg = document.getElementById('routeSvg');
+    const path = document.getElementById('routePath');
+    const wrap = document.querySelector('.route-wrap');
+    const h = wrap.offsetHeight;
+    svg.setAttribute('viewBox', `0 0 4 ${h}`);
+    svg.style.height = h + 'px';
+    let d = `M 2 0`;
+    const segs = 14;
+    for (let i = 1; i <= segs; i++) {
+      const y = (h / segs) * i;
+      const x = 2 + Math.sin(i * 1.3) * 1.4;
+      d += ` L ${x.toFixed(2)} ${y.toFixed(1)}`;
+    }
+    path.setAttribute('d', d);
+  }
+  window.addEventListener('load', drawRoute);
+  window.addEventListener('resize', drawRoute);
+</script>
+
+</body>
+</html>
